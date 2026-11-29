@@ -1,0 +1,208 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+/* JFrame + background3.png (auto-resizing) -> body background */
+body {
+  background: url("images/matrimatic.png") center / cover no-repeat;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background-attachment: fixed;
+}
+
+/* GridBagLayout center -> flexbox center */
+.main-frame {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Logo (800x500 sa Java, may negative inset na -70) */
+.logo {
+  width: 800px;
+  max-width: 90%;
+  height: auto;
+  margin-top: -70px;
+}
+
+/* JToggleButton START (220x65, puti, Arial Black 15 bold) */
+.start-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 65px;
+  margin-top: -100px;
+  background: #47382a;
+  color: #ffffff;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: bold;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1px solid #888;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.start-btn:hover {
+  background: linear-gradient(180deg, #8f6c4b, #664d36);
+  transform: translateY(-4px) scale(1.05);
+}
+
+/* ===== CHOOSE OP -> TYPING SCREEN ===== */
+
+.back-arrow {
+  position: absolute;
+  top: 130px;
+  left: 50px;
+}
+
+.back-arrow img {
+  width: 50px;
+  height: 50px;
+  display: block;
+}
+
+.type-text {
+  font-family: "Gochi Hand", "Segoe Print", cursive;
+  font-size: clamp(48px, 9vw, 120px);
+  color: #47382a;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 rgba(143, 108, 75, 0.35);
+  -webkit-text-stroke: 1.5px #47382a;
+}
+
+.letter {
+  display: inline-block;
+  animation: pop 0.25s ease-out;
+}
+
+@keyframes pop {
+  0%   { transform: translateY(20px) scale(0.5) rotate(-8deg); opacity: 0; }
+  70%  { transform: translateY(-6px) scale(1.15) rotate(3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+
+.type-text::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 0.8em;
+  margin-left: 8px;
+  background: #47382a;
+  border-radius: 4px;
+  vertical-align: middle;
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.fade-out {
+  opacity: 0;
+}
+.main-frame { transition: opacity 0.6s ease; }
+
+.underline { width: min(600px, 70vw); height: 30px; margin-top: 8px; }
+.underline path {
+  fill: none;
+  stroke: #8f6c4b;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 700;
+  stroke-dashoffset: 700;
+}
+.underline.draw path {
+  transition: stroke-dashoffset 0.8s ease;
+  stroke-dashoffset: 0;
+}
+
+.sub {
+  font-family: "Gochi Hand", cursive;
+  font-size: 28px;
+  color: #8f6c4b;
+  margin-top: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: 0.6s;
+}
+.sub.show { opacity: 1; transform: none; }
+
+.floater {
+  position: fixed;
+  top: 100vh;
+  color: #8f6c4b;
+  opacity: 0.35;
+  pointer-events: none;
+  animation: float linear infinite;
+}
+@keyframes float {
+  to { transform: translateY(-115vh) rotate(360deg); }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 600px) {
+  .main-frame {
+    padding: 0 12px;
+    overflow: hidden;
+  }
+
+  .start-btn {
+    margin-top: 20px;
+    width: 180px;
+    height: 55px;
+  }
+
+  .back-arrow {
+    top: 20px;
+    left: 20px;
+  }
+
+  .back-arrow img {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* typing text: pwede na mag-wrap sa maliit na screen */
+
+  .type-text {
+    white-space: normal !important;
+    font-size: clamp(34px, 10vw, 56px) !important;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+
+    .underline {
+    width: 80vw;
+  }
+}
+
+html, body {
+  overflow-x: hidden;
+}
+
+  .sub {
+    font-size: 20px;
+    padding: 0 16px;
+    text-align: center;
+  }
+
+  .floater {
+    font-size: 20px !important;
+  }
+
+  .type-text.done::after {
+  display: none;
+}

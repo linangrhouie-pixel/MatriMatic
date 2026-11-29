@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrimatic</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="floaters"></div>
+
+  <main class="main-frame">
+    <img class="logo" src="images/logo.png" alt="Matrimatic">
+    <a class="start-btn" href="chooseop.html">START</a>
+  </main>
+
+  <script>
+    const symbols = ["+", "−", "×", "÷", "=", "[ ]"];
+    const box = document.getElementById("floaters");
+    for (let n = 0; n < 18; n++) {
+      const f = document.createElement("span");
+      f.className = "floater";
+      f.textContent = symbols[n % symbols.length];
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.fontSize = 24 + Math.random() * 40 + "px";
+      f.style.animationDuration = 6 + Math.random() * 6 + "s";
+      f.style.animationDelay = -Math.random() * 6 + "s";
+      box.appendChild(f);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrimatic - Choose Operation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<div id="floaters"></div>
+
+<main class="main-frame">
+  <h1 id="typeText" class="type-text"></h1>
+  <svg class="underline" viewBox="0 0 600 30">
+    <path d="M5 20 Q150 2 300 16 T595 12"/>
+  </svg>
+  <p class="sub">Find the inverse of your matrix!</p>
+</main>
+
+ <script>
+  const text = "Let's start solving!";
+  const el = document.getElementById("typeText");
+  let i = 0;
+
+  // floating math symbols
+  const symbols = ["+", "−", "×", "÷", "=", "[ ]"];
+  const box = document.getElementById("floaters");
+  for (let n = 0; n < 18; n++) {
+    const f = document.createElement("span");
+    f.className = "floater";
+    f.textContent = symbols[n % symbols.length];
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = 24 + Math.random() * 40 + "px";
+    f.style.animationDuration = 6 + Math.random() * 6 + "s";
+    f.style.animationDelay = -Math.random() * 6 + "s";
+    box.appendChild(f);
+  }
+
+  function type() {
+    if (i < text.length) {
+      const s = document.createElement("span");
+      s.className = "letter";
+      s.textContent = text[i] === " " ? "\u00A0" : text[i];
+      el.appendChild(s);
+      i++;
+      setTimeout(type, 110);
+    } else {
+      el.classList.add("done");   // <-- idagdag ito
+      document.querySelector(".underline").classList.add("draw");
+      setTimeout(() => document.querySelector(".sub").classList.add("show"), 700);
+      setTimeout(() => {
+        el.parentElement.classList.add("fade-out");
+        setTimeout(() => location.href = "inverse.html", 700);
+      }, 2200);
+    }
+  }
+  type();
+</script>
+</body>
+</html>
