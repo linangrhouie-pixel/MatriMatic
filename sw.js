@@ -1,4 +1,4 @@
-const CACHE = "matrimatic-v2";
+const CACHE = "matrimatic-v3";
 const FILES = [
   "./",
   "index.html",
@@ -7,7 +7,6 @@ const FILES = [
   "style.css",
   "images/logo.png",
   "images/matrimatic.png",
-  "images/arrow.png",
   "images/arrow2.png",
   "fonts/Gochi_Hand/GochiHand-Regular.ttf"
 ];
