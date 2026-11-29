@@ -513,5 +513,28 @@
     rebuild();
     showPlaceholder();
   </script>
+
+  
+  <script>
+    const symbols = ["+", "−", "×", "÷", "=", "[ ]"];
+    const box = document.getElementById("floaters");
+    for (let n = 0; n < 18; n++) {
+      const f = document.createElement("span");
+      f.className = "floater";
+      f.textContent = symbols[n % symbols.length];
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.fontSize = 24 + Math.random() * 40 + "px";
+      f.style.animationDuration = 6 + Math.random() * 6 + "s";
+      f.style.animationDelay = -Math.random() * 6 + "s";
+      box.appendChild(f);
+    }
+  </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+</script>
+  
+</body>
 </body>
 </html>
