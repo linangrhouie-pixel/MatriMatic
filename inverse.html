@@ -318,7 +318,7 @@
     }
 
     function matrixHtml(m) {
-    let h = `<div class="matrix" style="grid-template-columns: repeat(${m[0].length}, auto); display: grid; width: fit-content; margin: 10px 0 12px 12px;">`;">`;
+    let h = `<div class="matrix" style="grid-template-columns: repeat(${m[0].length}, auto); display: grid; width: fit-content; margin: 10px 0 12px 12px;">`;
     m.forEach(row => row.forEach(v => { h += `<div>${v}</div>`; }));
     return h + "</div>";
   }
