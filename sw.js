@@ -1,4 +1,4 @@
-const CACHE = "matrimatic-v5";
+const CACHE = "matrimatic-v6";
 const FILES = [
   "./",
   "index.html",
