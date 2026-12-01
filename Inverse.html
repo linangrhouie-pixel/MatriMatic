@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MatriMatic - Step-by-Step Inverse</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --brown: #53402d;
+      --dark: #3a2c1f;
+      --cream: #f7f1e8;
+      --tan: #c9a882;
+      --sand: #ece0cf;
+    }
+
+    body {
+      height: 100vh;          
+      overflow: hidden;       
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px;
+      background: #f5ede3;
+      color: #503d2c;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 120px;
+      padding: 0 20px;
+      background: var(--brown);
+    }
+    .header h1 { color: var(--cream); font-size: 34px; }
+    .header p  { color: var(--tan); font-size: 16px; }
+    .back img  { width: 24px; height: 24px; display: block; }
+
+    /* CENTER */
+    .center {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      grid-template-rows: minmax(0, 1fr);   /* bago */
+      gap: 20px;
+      padding: 20px 24px 10px;
+    }
+
+    /* INPUT CARD */
+    .input-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0; 
+      padding: 14px;
+      background: #fff;
+      border: 2px solid var(--tan);
+      border-radius: 8px;
+    }
+    .input-card h2 { color: var(--brown); font-size: 20px; }
+    .size-row { display: flex; align-items: center; gap: 8px; }
+    .size-row input {
+      width: 60px;
+      padding: 3px;
+      border: 1px solid var(--tan);
+    }
+    .grid-holder {
+        flex: 1;
+        min-height: 0;          /* bago */
+        display: flex; 
+        overflow: auto;
+        padding: 5px;
+        background: var(--cream);
+        border: 1px solid var(--sand);
+    }
+    .input-grid { 
+        flex: 1;
+        display: grid; 
+        gap: 3px; 
+    
+    }
+
+
+    .input-grid input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      min-height: 36px;
+      text-align: center;
+      font: bold 15px Arial, sans-serif;
+      color: var(--dark);
+      background: #fff;
+      border: 1px solid var(--tan);
+      border-radius: 6px;
+    }
+    .check { display: flex; align-items: center; gap: 6px; }
+
+    /* STEPS */
+    .steps {
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+      background: var(--cream);
+      border: 1px solid var(--sand);
+    }
+    .placeholder {
+      padding: 24px;
+      color: var(--brown);
+      font-size: 16px;
+      max-width: 460px;
+    }
+    .step-card {
+      margin-bottom: 12px;
+      padding: 12px 16px 14px;
+      background: #fff;
+      border: 2px solid var(--tan);
+      border-radius: 8px;
+    }
+    .step-card.warn { border-color: #c8785a; }
+    .step-card h3 { margin-bottom: 6px; color: var(--brown); font-size: 17px; }
+    .step-card.warn h3 { color: #a04628; }
+    .step-card .note { max-width: 520px; line-height: 1.5; }
+
+    .matrix {
+      display: inline-grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .matrix div {
+      min-width: 64px;
+      height: 36px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--sand);
+      color: var(--dark);
+      font-weight: bold;
+      font-size: 15px;
+      border: 1px solid var(--tan);
+      border-radius: 6px;
+    }
+
+    .detail-item {
+    margin-top: 14px;
+    font-family: Consolas, "Courier New", monospace;
+    line-height: 1.8;
+    }
+
+    .detail-item .matrix { margin: 6px 0; }
+    .detail-item .matrix div { min-width: 44px; height: 30px; font-size: 14px; }
+
+    /* FOOTER */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 24px;
+      background: var(--dark);
+    }
+
+    #status { color: var(--cream); }
+    #status.error { color: #ffbea0; }
+
+    .buttons { display: flex; gap: 10px; }
+    .btn {
+      padding: 10px 35px;
+      border: none;
+      border-radius: 20px;
+      font: bold 15px "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-clear { background: #654321; color: #faf0dc; }
+    .btn-clear:hover {
+      background: #6c5640;
+      transform: translateY(-4px) scale(1.05);
+    }
+    .btn-solve { background: #d2b48c; color: #322820; }
+    .btn-solve:hover {
+      background: #e1cdb2;
+      transform: translateY(-4px) scale(1.05);
+    }
+
+    @media (max-width: 700px) {
+    body {
+      height: auto;
+      min-height: 100vh;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    .header {
+      height: auto;
+      padding: 14px;
+    }
+    .header h1 { font-size: 26px; }
+    .header p  { font-size: 14px; }
+
+    .center {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      padding: 10px 0;
+      gap: 14px;
+    }
+
+    .grid-holder {
+      flex: none;
+      overflow-x: auto;
+    }
+
+    .input-grid input {
+      min-height: 40px;
+      font-size: 14px;
+    }
+
+    .steps {
+      overflow: visible;
+      min-height: 120px;
+    }
+
+    .step-card { overflow-x: auto; }
+
+    .matrix div {
+      min-width: 44px;
+      padding: 0 4px;
+      font-size: 14px;
+    }
+
+    .footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .buttons { justify-content: center; }
+    .btn { flex: 1; padding: 12px 0; }
+  } 
+
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <a class="back" href="index.html"><img src="images/arrow2.png" alt="Back"></a>
+    <div>
+      <h1>MatriMatic</h1>
+      <p>Step-by-Step Inverse</p>
+    </div>
+  </header>
+
+  <main class="center">
+    <section class="input-card">
+      <h2>Matrix A</h2>
+      <div class="size-row">
+        <label for="size">Size (n × n)</label>
+        <input type="number" id="size" min="2" max="10" value="3">
+      </div>
+      <div class="grid-holder">
+        <div id="inputGrid" class="input-grid"></div>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="fractions" checked>
+        Show inverse as fractions
+      </label>
+    </section>
+
+    <section id="steps" class="steps"></section>
+  </main>
+
+  <footer class="footer">
+    <span id="status">Enter a square matrix, then press Solve.</span>
+    <div class="buttons">
+      <button id="clear" class="btn btn-clear">Clear</button>
+      <button id="solve" class="btn btn-solve">Solve</button>
+    </div>
+  </footer>
+
+
+  <script>
+    // ================= MATH HELPERS =================
+    function sub(m, row, col) {
+      return m
+        .filter((_, i) => i !== row)
+        .map(r => r.filter((_, j) => j !== col));
+    }
+
+    function det(m) {
+      const n = m.length;
+      if (n === 1) return m[0][0];
+      if (n === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+      let d = 0;
+      for (let j = 0; j < n; j++) {
+        d += (j % 2 === 0 ? 1 : -1) * m[0][j] * det(sub(m, 0, j));
+      }
+      return d;
+    }
+
+    function num(v) {
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return String(parseFloat(v.toFixed(4)));
+    }
+
+    function paren(v) {
+      return v < 0 ? "(" + num(v) + ")" : num(v);
+    }
+
+    function toStrings(m) {
+      return m.map(row => row.map(num));
+    }
+
+    function matrixHtml(m) {
+    let h = `<div class="matrix" style="grid-template-columns: repeat(${m[0].length}, auto); display: grid; width: fit-content; margin: 10px 0 12px 12px;">`;
+    m.forEach(row => row.forEach(v => { h += `<div>${v}</div>`; }));
+    return h + "</div>";
+  }
+
+// working ng determinant para sa bawat minor
+    function detWork(m) {
+      const k = m.length;
+      if (k === 1) return num(m[0][0]);
+      if (k === 2) {
+        return `(${paren(m[0][0])} × ${paren(m[1][1])}) − (${paren(m[0][1])} × ${paren(m[1][0])}) = ${num(det(m))}`;
+      }
+      let s = "";
+      for (let j = 0; j < k; j++) {
+        if (j > 0) s += j % 2 === 0 ? " + " : " − ";
+        s += `${paren(m[0][j])}(${detWork(sub(m, 0, j))})`;
+      }
+      return s + ` = ${num(det(m))}`;
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function frac(a, d) {
+      if (a === 0) return "0";
+      if (d < 0) { a = -a; d = -d; }
+      const g = gcd(Math.abs(a), d);
+      a /= g;
+      d /= g;
+      return d === 1 ? String(a) : a + "/" + d;
+    }
+
+
+    // ================= ELEMENTS =================
+    const sizeInput = document.getElementById("size");
+    const inputGrid = document.getElementById("inputGrid");
+    const fractions = document.getElementById("fractions");
+    const stepsEl = document.getElementById("steps");
+    const statusEl = document.getElementById("status");
+    let n = 3;
+    let solved = false;
+
+
+    // ================= INPUT GRID =================
+    function rebuild() {
+      const value = parseInt(sizeInput.value, 10);
+      if (isNaN(value) || value < 2 || value > 10) return;
+
+      // keep the old values when the size changes
+      const old = [...inputGrid.querySelectorAll("input")].map(f => f.value);
+      const oldN = n;
+
+      n = value;
+      inputGrid.innerHTML = "";
+      inputGrid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      inputGrid.style.gridTemplateRows = `repeat(${n}, minmax(36px, 1fr))`;
+      inputGrid.style.minWidth = (n * 44) + "px";
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const f = document.createElement("input");
+          f.type = "text";
+          f.value = (i < oldN && j < oldN && old.length) ? old[i * oldN + j] : "0";
+          f.addEventListener("focus", () => f.select());
+          inputGrid.appendChild(f);
+        }
+      }
+    }
+
+    function getData() {
+      const fields = inputGrid.querySelectorAll("input");
+      const m = [];
+      for (let i = 0; i < n; i++) {
+        m.push([]);
+        for (let j = 0; j < n; j++) {
+          let t = fields[i * n + j].value.trim();
+          if (t === "") t = "0";
+          if (isNaN(Number(t))) throw new Error('"' + t + '"');
+          m[i].push(Number(t));
+        }
+      }
+      return m;
+    }
+
+
+    // ================= UI HELPERS =================
+    function showStatus(msg, error) {
+      statusEl.textContent = msg;
+      statusEl.className = error ? "error" : "";
+    }
+
+    function showPlaceholder() {
+      stepsEl.innerHTML =
+        '<div class="placeholder">Enter a square matrix on the left and press ' +
+        '<b>Solve</b>. Every step of the inverse will appear here.</div>';
+    }
+
+    function stepCard(number, title, noteHtml, m, warn, extraHtml) {
+      let html = `<div class="step-card${warn ? " warn" : ""}">`;
+      html += `<h3>Step ${number}: ${title}</h3>`;
+      if (noteHtml) html += `<div class="note">${noteHtml}</div>`;
+      if (extraHtml) html += `<div class="detail">${extraHtml}</div>`;
+      if (m) html += matrixHtml(m);
+      return html + "</div>";
+    }
+
+
+    // ================= STEP-BY-STEP INVERSE =================
+    function solve() {
+      // Step 1: enter the square matrix
+      let A;
+      try {
+        A = getData();
+      } catch (ex) {
+        solved = false;
+        showPlaceholder();
+        showStatus("Invalid input: " + ex.message + " is not a number. Please enter a valid matrix.", true);
+        return;
+      }
+
+      const allInt = A.every(row => row.every(v => Math.abs(v - Math.round(v)) <= 1e-9));
+
+      // Minor and cofactor matrices
+      const minor = [];
+      const cof = [];
+      for (let i = 0; i < n; i++) {
+        minor.push([]);
+        cof.push([]);
+        for (let j = 0; j < n; j++) {
+          minor[i][j] = det(sub(A, i, j));
+          cof[i][j] = ((i + j) % 2 === 0 ? 1 : -1) * minor[i][j];
+        }
+      }
+
+            // Determinant (first-row expansion)
+      let d = 0;
+      for (let j = 0; j < n; j++) d += A[0][j] * cof[0][j];
+
+      let html = "";
+      html += stepCard(1, "Enter the square matrix",
+        `Matrix A is ${n}\u00D7${n}.`, toStrings(A), false);
+
+      // Step 2: determinant, solved step by step
+      let sym = "", subst = "", signed = [];
+      let detDetail = "";
+
+      for (let j = 0; j < n; j++) {
+        const sep = j === 0 ? "" : (j % 2 === 0 ? " + " : " \u2212 ");
+        sym += sep + `a<sub>1${j + 1}</sub> \u00D7 M<sub>1${j + 1}</sub>`;
+        subst += sep + `${paren(A[0][j])} \u00D7 ${paren(minor[0][j])}`;
+        signed.push(paren(A[0][j] * cof[0][j]));
+      }
+
+      detDetail += `<div class="detail-item"><b>Expanding along the first row:</b></div>`;
+      detDetail += `<div class="detail-item">det(A) = ${sym}</div>`;
+      detDetail += `<div class="detail-item"><b>First, solve each minor:</b></div>`;
+
+      for (let j = 0; j < n; j++) {
+        const s = sub(A, 0, j);
+        detDetail += `<div class="detail-item"><b>M<sub>1${j + 1}</sub></b>: delete Row 1, Column ${j + 1}` +
+          matrixHtml(toStrings(s)) +
+          `<div>M<sub>1${j + 1}</sub> = ${detWork(s)}</div></div>`;
+      }
+
+      detDetail += `<div class="detail-item"><b>Substituting:</b></div>`;
+      detDetail += `<div class="detail-item">det(A) = ${subst}</div>`;
+      detDetail += `<div class="detail-item"><b>Applying the signs and adding:</b></div>`;
+      detDetail += `<div class="detail-item">det(A) = ${signed.join(" + ")}</div>`;
+      detDetail += `<div class="detail-item"><b>FINAL DETERMINANT = ${num(d)}</b></div>`;
+
+      html += stepCard(2, "Calculate the determinant",
+        "Multiply each element of the first row by its minor (with alternating signs), then add.",
+        null, false, detDetail);
+
+
+      // Step 3: is the determinant zero?
+      if (Math.abs(d) < 1e-9) {
+        html += stepCard(3, "Check if the determinant is zero",
+          "det(A) = 0, so the matrix is <b>singular</b> and has <b>no inverse</b>. The process stops here.",
+          null, true);
+        finish(html);
+        showStatus("det(A) = 0, so this matrix has no inverse.", true);
+        return;
+      }
+      html += stepCard(3, "Check if the determinant is zero",
+        `det(A) = ${num(d)}, which is not zero, so the inverse exists. Continue.`, null, false);
+
+      // Step 4: minor matrix
+      let minorDetail = "";
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const s = sub(A, i, j);
+          minorDetail += `<div class="detail-item"><b>M<sub>${i + 1}${j + 1}</sub></b>: delete Row ${i + 1}, Column ${j + 1}` +
+            matrixHtml(toStrings(s)) +
+            `<div>M<sub>${i + 1}${j + 1}</sub> = ${detWork(s)}</div></div>`;
+        }
+      }
+      minorDetail += `<div class="detail-item"><b>Minor matrix:</b></div>`;
+      html += stepCard(4, "Calculate the minor matrix",
+        "Each minor M<sub>ij</sub> is the determinant of the matrix left after deleting row i and column j.",
+        toStrings(minor), false, minorDetail);
+
+      // Step 5: cofactor matrix
+      let cofDetail = "";
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          cofDetail += `<div class="detail-item"><b>C<sub>${i + 1}${j + 1}</sub></b> = (−1)<sup>${i + 1}+${j + 1}</sup> × ${paren(minor[i][j])} = ${num(cof[i][j])}</div>`;
+        }
+      }
+      cofDetail += `<div class="detail-item"><b>Cofactor matrix:</b></div>`;
+      html += stepCard(5, "Calculate the cofactor matrix",
+        "C<sub>ij</sub> = (-1)<sup>i+j</sup> × M<sub>ij</sub>. This flips the sign of every other minor.",
+        toStrings(cof), false, cofDetail);
+
+          // Step 6: adjoint = transpose of the cofactor matrix
+      const adj = [];
+      for (let i = 0; i < n; i++) {
+        adj.push([]);
+        for (let j = 0; j < n; j++) adj[i][j] = cof[j][i];
+      }
+
+      let adjDetail = `<div class="detail-item"><b>Cofactor matrix C:</b></div>` + matrixHtml(toStrings(cof));
+      adjDetail += `<div class="detail-item">Transpose: swap rows and columns, so adj(A)<sub>ij</sub> = C<sub>ji</sub></div>`;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          adjDetail += `<div class="detail-item"><b>adj(A)<sub>${i + 1}${j + 1}</sub></b> = <b>C<sub>${j + 1}${i + 1}</sub></b> = ${num(adj[i][j])}</div>`;
+        }
+      }
+      adjDetail += `<div class="detail-item"><b>Adjoint matrix:</b></div>`;
+
+      html += stepCard(6, "Calculate the adjoint",
+        "adj(A) is the transpose of the cofactor matrix (rows become columns).",
+        toStrings(adj), false, adjDetail);
+
+      // Step 8: final inverse
+      const useFractions = allInt && fractions.checked;
+
+      // Step 7: divide
+      let divDetail = "";
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const val = useFractions ? frac(Math.round(adj[i][j]), Math.round(d)) : num(adj[i][j] / d);
+          divDetail += `<div class="detail-item"><b>A<sup>-1</sup><sub>${i + 1}${j + 1}</sub></b> = ${num(adj[i][j])} / ${paren(d)} = ${val}</div>`;        }
+      }
+      html += stepCard(7, "Divide the adjoint by the determinant",
+        `A<sup>-1</sup> = (1 / det(A)) × adj(A) = (1 / ${paren(d)}) × adj(A)<br>` +
+        `Every element of the adjoint is divided by ${num(d)}.`, null, false, divDetail);
+
+      // Step 8: final inverse
+      const inv = adj.map(row => row.map(v =>
+        useFractions ? frac(Math.round(v), Math.round(d)) : num(v / d)));
+      html += stepCard(8, "Final inverse matrix A<sup>-1</sup>",
+        useFractions ? "Shown as fractions." : "Shown as decimals (up to 4 places).",
+        inv, false);
+
+      finish(html);
+      showStatus(`Done! The inverse of the ${n}\u00D7${n} matrix is shown in Step 8.`, false);
+    }
+
+    function finish(html) {
+      solved = true;
+      stepsEl.innerHTML = html;
+      stepsEl.scrollTop = 0;
+    }
+
+    // ================= EVENTS =================
+    sizeInput.addEventListener("input", rebuild);
+    fractions.addEventListener("change", () => { if (solved) solve(); });
+    document.getElementById("solve").addEventListener("click", solve);
+    document.getElementById("clear").addEventListener("click", () => {
+      sizeInput.value = 3;
+      inputGrid.innerHTML = "";
+      n = 3;
+      rebuild();
+      solved = false;
+      showPlaceholder();
+      showStatus("Cleared. Enter a new square matrix.", false);
+    });
+
+    rebuild();
+    showPlaceholder();
+  </script>
+</body>
+</html>
